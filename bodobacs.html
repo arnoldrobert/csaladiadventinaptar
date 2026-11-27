@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bodobács – Interaktív mesekönyv</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,500&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .font-storybook {
+      font-family: 'Lora', Georgia, serif;
+    }
+
+    @keyframes verseAppear {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes legStepLeftA {
+      0%, 100% { transform: rotate(-7deg); }
+      50% { transform: rotate(7deg); }
+    }
+
+    @keyframes legStepLeftB {
+      0%, 100% { transform: rotate(7deg); }
+      50% { transform: rotate(-7deg); }
+    }
+
+    @keyframes legStepRightA {
+      0%, 100% { transform: rotate(7deg); }
+      50% { transform: rotate(-7deg); }
+    }
+
+    @keyframes legStepRightB {
+      0%, 100% { transform: rotate(-7deg); }
+      50% { transform: rotate(7deg); }
+    }
+
+    @keyframes antennaBob {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(6deg); }
+    }
+
+    @keyframes climbSteps {
+      0%   { transform: translate(165px, 276px) rotate(14deg); }
+      16%  { transform: translate(235px, 241px) rotate(20deg); }
+      33%  { transform: translate(305px, 206px) rotate(14deg); }
+      50%  { transform: translate(375px, 171px) rotate(20deg); }
+      66%  { transform: translate(445px, 136px) rotate(14deg); }
+      83%  { transform: translate(515px, 101px) rotate(20deg); }
+      100% { transform: translate(585px, 68px) rotate(16deg); }
+    }
+
+    @keyframes branchSway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+
+    @keyframes nodLeft {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(8deg); }
+    }
+
+    @keyframes nodRight {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-8deg); }
+    }
+
+    @keyframes peekBalance {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+    }
+
+    @keyframes danceHop {
+      0%, 100% { transform: translateY(0px) rotate(-6deg); }
+      25% { transform: translateY(-16px) rotate(5deg); }
+      50% { transform: translateY(0px) rotate(7deg); }
+      75% { transform: translateY(-13px) rotate(-5deg); }
+    }
+
+    @keyframes floatNote {
+      0% { transform: translateY(0px) rotate(-8deg); opacity: 0.2; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-48px) rotate(12deg); opacity: 0; }
+    }
+
+    @keyframes nibbleMunch {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      45% { transform: translateY(3px) scaleY(0.95); }
+      75% { transform: translateY(-1px) scaleY(1.01); }
+    }
+
+    @keyframes teamMarch {
+      0%, 100% { transform: translateX(-24px) translateY(0px); }
+      25% { transform: translateX(-8px) translateY(-4px); }
+      50% { transform: translateX(16px) translateY(0px); }
+      75% { transform: translateX(32px) translateY(-4px); }
+    }
+
+    @keyframes sleepBreathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    @keyframes zzzFloat {
+      0% { transform: translate(0, 0) scale(0.75); opacity: 0; }
+      25% { opacity: 0.95; }
+      100% { transform: translate(14px, -36px) scale(1.15); opacity: 0; }
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    @keyframes fireflyDrift {
+      0%, 100% { transform: translate(0px, 0px); opacity: 0.4; }
+      33% { transform: translate(18px, -14px); opacity: 1; }
+      66% { transform: translate(-14px, -22px); opacity: 0.7; }
+    }
+
+    .leg-left {
+      transform-box: fill-box;
+      transform-origin: 100% 50%;
+    }
+
+    .leg-right {
+      transform-box: fill-box;
+      transform-origin: 0% 50%;
+    }
+
+    .leg-left-a { animation: legStepLeftA 0.55s ease-in-out infinite; }
+    .leg-left-b { animation: legStepLeftB 0.55s ease-in-out infinite; }
+    .leg-right-a { animation: legStepRightA 0.55s ease-in-out infinite; }
+    .leg-right-b { animation: legStepRightB 0.55s ease-in-out infinite; }
+
+    .bug-antenna {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: antennaBob 1.3s ease-in-out infinite;
+    }
+
+    .anim-climb { animation: climbSteps 5.2s ease-in-out infinite alternate; }
+    .anim-branch { transform-origin: 40px 210px; animation: branchSway 4s ease-in-out infinite; }
+    .anim-nod-left { transform-box: fill-box; transform-origin: 50% 80%; animation: nodLeft 2.2s ease-in-out infinite; }
+    .anim-nod-right { transform-box: fill-box; transform-origin: 50% 80%; animation: nodRight 2.2s ease-in-out infinite; }
+    .anim-peek { transform-box: fill-box; transform-origin: 50% 50%; animation: peekBalance 2.4s ease-in-out infinite; }
+    .anim-dance { transform-box: fill-box; transform-origin: 50% 75%; animation: danceHop 1.3s ease-in-out infinite; }
+    .anim-note { animation: floatNote 2.8s ease-out infinite; }
+    .anim-nibble { transform-box: fill-box; transform-origin: 50% 75%; animation: nibbleMunch 1.1s ease-in-out infinite; }
+    .anim-march { animation: teamMarch 4.8s ease-in-out infinite alternate; }
+    .anim-sleep { transform-box: fill-box; transform-origin: 50% 55%; animation: sleepBreathe 3.2s ease-in-out infinite; }
+    .anim-zzz { animation: zzzFloat 3s ease-out infinite; }
+    .anim-star { transform-box: fill-box; transform-origin: 50% 50%; animation: starTwinkle 2.6s ease-in-out infinite; }
+    .anim-firefly { animation: fireflyDrift 5s ease-in-out infinite; }
+    .verse-fade { animation: verseAppear 0.35s ease-out; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col justify-between select-none bg-amber-100/90 p-1.5 sm:p-2.5">
+  <audio id="storyAudio" src="bodobacs.mp3" preload="auto"></audio>
+
+  <div class="w-full h-full flex flex-col justify-between rounded-2xl overflow-hidden border-2 border-amber-300/90 bg-amber-50 shadow-lg">
+    <!-- Felső napválasztó sáv -->
+    <header class="px-2.5 py-2 sm:px-4 sm:py-2.5 bg-amber-50/95 border-b border-amber-200/80 flex items-center justify-between gap-1.5 shrink-0">
+      <div id="dayNav" class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-0.5"></div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="bugCounterBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 border border-red-200 text-red-900 font-extrabold text-xs sm:text-sm shadow-xs">
+          <span>🐞</span>
+          <span id="bugCountText">1</span>
+        </span>
+        <button id="muteBtn" type="button" aria-label="Hang ki- és bekapcsolása"
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 flex items-center justify-center transition">
+          <svg id="soundIconOn" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="soundIconOff" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-red-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Középső mesekönyv-jelenet -->
+    <main class="relative flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden bg-gradient-to-b from-sky-100 to-amber-50">
+      <svg id="sceneSvg" viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">
+        <defs>
+          <linearGradient id="skyMorning" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#bae6fd" />
+            <stop offset="65%" stop-color="#fef9c3" />
+            <stop offset="100%" stop-color="#dcfce7" />
+          </linearGradient>
+          <linearGradient id="skyLilac" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e0e7ff" />
+            <stop offset="60%" stop-color="#fae8ff" />
+            <stop offset="100%" stop-color="#dcfce7" />
+          </linearGradient>
+          <linearGradient id="skyRose" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffe4e6" />
+            <stop offset="55%" stop-color="#fef3c7" />
+            <stop offset="100%" stop-color="#d1fae5" />
+          </linearGradient>
+          <linearGradient id="skyDance" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fde68a" />
+            <stop offset="50%" stop-color="#fed7aa" />
+            <stop offset="100%" stop-color="#bbf7d0" />
+          </linearGradient>
+          <linearGradient id="skyPicnic" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#bae6fd" />
+            <stop offset="65%" stop-color="#ecfccb" />
+            <stop offset="100%" stop-color="#86efac" />
+          </linearGradient>
+          <linearGradient id="skySaturday" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fed7aa" />
+            <stop offset="60%" stop-color="#fef08a" />
+            <stop offset="100%" stop-color="#bbf7d0" />
+          </linearGradient>
+          <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0f172a" />
+            <stop offset="55%" stop-color="#1e1b4b" />
+            <stop offset="100%" stop-color="#14532d" />
+          </linearGradient>
+          <radialGradient id="bugShellGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ff6b5b" />
+            <stop offset="55%" stop-color="#e11d2a" />
+            <stop offset="100%" stop-color="#991b1b" />
+          </radialGradient>
+          <radialGradient id="cherryGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fb7185" />
+            <stop offset="50%" stop-color="#be123c" />
+            <stop offset="100%" stop-color="#4c0519" />
+          </radialGradient>
+          <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#1e293b" flood-opacity="0.22" />
+          </filter>
+        </defs>
+        <g id="sceneLayer"></g>
+      </svg>
+
+      <!-- Nap címkéje a sarokban -->
+      <div class="absolute top-2.5 left-3 px-3 py-1 rounded-full bg-white/85 backdrop-blur-xs border border-amber-200 shadow-xs flex items-center gap-1.5">
+        <span id="dayPillDot" class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+        <span id="dayTitleLabel" class="text-xs sm:text-sm font-extrabold text-amber-950 tracking-wide">Hétfő</span>
+      </div>
+    </main>
+
+    <!-- Alsó versszak és vezérlő sáv -->
+    <footer class="px-3 py-2.5 sm:px-5 sm:py-3 bg-amber-50 border-t border-amber-200/90 shrink-0">
+      <div class="w-full h-1.5 bg-amber-200/80 rounded-full overflow-hidden mb-2">
+        <div id="progressFill" class="h-full bg-red-600 rounded-full transition-all duration-150" style="width: 0%;"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 sm:gap-3">
+        <button id="prevBtn" type="button" aria-label="Előző nap"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-100 hover:bg-amber-200 active:scale-95 border border-amber-300 text-amber-900 flex items-center justify-center shadow-xs transition shrink-0">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <div id="verseBox" class="flex-1 text-center px-1 min-h-[2.8rem] sm:min-h-[3.2rem] flex flex-col justify-center">
+          <p id="verseLine1" class="font-storybook text-sm sm:text-lg font-bold text-amber-950 leading-snug">
+            Egy bodobácsot látok hétfőn,
+          </p>
+          <p id="verseLine2" class="font-storybook text-sm sm:text-lg font-semibold text-red-900 leading-snug">
+            fölfele megy a hosszú lépcsőn.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="playPauseBtn" type="button" aria-label="Lejátszás vagy szünet"
+            class="h-10 sm:h-11 px-3 sm:px-4 rounded-full bg-red-600 hover:bg-red-700 active:scale-95 border-2 border-amber-300 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md transition">
+            <svg id="playIcon" class="w-4 h-4 sm:w-5 sm:h-5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg id="pauseIcon" class="w-4 h-4 sm:w-5 sm:h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+            </svg>
+            <span id="playPauseLabel">Lejátszás</span>
+          </button>
+
+          <button id="nextBtn" type="button" aria-label="Következő nap"
+            class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-100 hover:bg-amber-200 active:scale-95 border border-amber-300 text-amber-900 flex items-center justify-center shadow-xs transition">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const DAYS_DATA = [
+      {
+        short: "H",
+        name: "Hétfő",
+        count: 1,
+        audioStartSec: 0.0,
+        audioEndSec: 5.8,
+        line1: "Egy bodobácsot látok hétfőn,",
+        line2: "fölfele megy a hosszú lépcsőn."
+      },
+      {
+        short: "K",
+        name: "Kedd",
+        count: 2,
+        audioStartSec: 5.8,
+        audioEndSec: 11.8,
+        line1: "Két bodobácsot látok kedden,",
+        line2: "orgona ágán ülnek ketten."
+      },
+      {
+        short: "Sze",
+        name: "Szerda",
+        count: 3,
+        audioStartSec: 11.8,
+        audioEndSec: 18.2,
+        line1: "Hány bodobácsot látok szerdán?",
+        line2: "Hármat, a rózsa szúrós szárán!"
+      },
+      {
+        short: "Cs",
+        name: "Csütörtök",
+        count: 4,
+        audioStartSec: 18.2,
+        audioEndSec: 24.6,
+        line1: "Négy bodobácsot látok másnap,",
+        line2: "itt a csütörtök, táncot járnak!"
+      },
+      {
+        short: "P",
+        name: "Péntek",
+        count: 5,
+        audioStartSec: 24.6,
+        audioEndSec: 31.0,
+        line1: "Öt bodobács jön péntek reggel,",
+        line2: "friss füvet esznek édes meggyel."
+      },
+      {
+        short: "Szo",
+        name: "Szombat",
+        count: 6,
+        audioStartSec: 31.0,
+        audioEndSec: 37.5,
+        line1: "Hat bodobácsról szól a szombat,",
+        line2: "összefogózva morzsát hoznak."
+      },
+      {
+        short: "V",
+        name: "Vasárnap",
+        count: 7,
+        audioStartSec: 37.5,
+        audioEndSec: 45.0,
+        line1: "Hét bodobács már alszik mélyen,",
+        line2: "nyári vasárnap, csillagfényben."
+      }
+    ];
+
+    function createBodobacsSVG(opts = {}) {
+      const {
+        x = 0,
+        y = 0,
+        scale = 1,
+        rotate = 0,
+        sleeping = false,
+        holdingCrumb = false,
+        animClass = "",
+        animDelay = "0s",
+        flipX = false
+      } = opts;
+
+      const scaleX = flipX ? -scale : scale;
+      const leftLegAClass = sleeping ? "leg-left" : "leg-left leg-left-a";
+      const leftLegBClass = sleeping ? "leg-left" : "leg-left leg-left-b";
+      const rightLegAClass = sleeping ? "leg-right" : "leg-right leg-right-a";
+      const rightLegBClass = sleeping ? "leg-right" : "leg-right leg-right-b";
+
+      const eyesMarkup = sleeping
+        ? `
+          <path d="M -8 -27 Q -5 -23 -2 -27" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M 2 -27 Q 5 -23 8 -27" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+        `
+        : `
+          <circle cx="-5.5" cy="-27" r="3.3" fill="#ffffff" />
+          <circle cx="5.5" cy="-27" r="3.3" fill="#ffffff" />
+          <circle cx="-5" cy="-27" r="1.7" fill="#111827" />
+          <circle cx="5" cy="-27" r="1.7" fill="#111827" />
+          <circle cx="-4.3" cy="-27.8" r="0.7" fill="#ffffff" />
+          <circle cx="5.7" cy="-27.8" r="0.7" fill="#ffffff" />
+        `;
+
+      const crumbMarkup = holdingCrumb
+        ? `
+          <g transform="translate(0, -45)">
+            <path d="M -14 2 C -16 -7, -6 -12, 3 -10 C 12 -11, 17 -4, 13 4 C 9 9, -10 9, -14 2 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.6" />
+            <circle cx="-5" cy="-3" r="1.4" fill="#fef3c7" opacity="0.85" />
+            <circle cx="4" cy="-2" r="1.6" fill="#d97706" opacity="0.7" />
+            <circle cx="0" cy="2" r="1.2" fill="#fef3c7" opacity="0.8" />
+          </g>
+        `
+        : "";
+
+      const zzzMarkup = sleeping
+        ? `
+          <g class="anim-zzz" style="animation-delay: ${animDelay};">
+            <text x="14" y="-26" fill="#fef08a" font-size="13" font-weight="800" font-family="Nunito, sans-serif">z</text>
+            <text x="22" y="-36" fill="#fde047" font-size="16" font-weight="800" font-family="Nunito, sans-serif">Z</text>
+          </g>
+        `
+        : "";
+
+      return `
+        <g class="bodobacs" transform="translate(${x}, ${y}) rotate(${rotate}) scale(${scaleX}, ${scale})">
+          <g class="${animClass}" style="animation-delay: ${animDelay};" filter="url(#softShadow)">
+            <g class="legs">
+              <path class="${leftLegAClass}" style="animation-delay: ${animDelay};" d="M -8 -10 L -25 -17 L -30 -13" fill="none" stroke="#1f2937" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+              <path class="${rightLegBClass}" style="animation-delay: ${animDelay};" d="M 8 -10 L 25 -17 L 30 -13" fill="none" stroke="#1f2937" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+              <path class="${leftLegBClass}" style="animation-delay: ${animDelay};" d="M -9 2 L -28 0 L -33 5" fill="none" stroke="#1f2937" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+              <path class="${rightLegAClass}" style="animation-delay: ${animDelay};" d="M 9 2 L 28 0 L 33 5" fill="none" stroke="#1f2937" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+              <path class="${leftLegAClass}" style="animation-delay: ${animDelay};" d="M -8 13 L -24 22 L -28 28" fill="none" stroke="#1f2937" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+              <path class="${rightLegBClass}" style="animation-delay: ${animDelay};" d="M 8 13 L 24 22 L 28 28" fill="none" stroke="#1f2937" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+
+            <g class="body">
+              <g class="bug-antenna" style="animation-delay: ${animDelay};">
+                <path d="M -5 -32 Q -11 -44 -17 -46" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" />
+                <circle cx="-17" cy="-46" r="1.8" fill="#111827" />
+                <path d="M 5 -32 Q 11 -44 17 -46" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" />
+                <circle cx="17" cy="-46" r="1.8" fill="#111827" />
+              </g>
+              <ellipse cx="0" cy="4" rx="19" ry="25" fill="url(#bugShellGrad)" stroke="#7f1d1d" stroke-width="1.6" />
+              <path d="M -13 -16 L 13 -16 L 16 -5 L -16 -5 Z" fill="#18181b" stroke="#ef4444" stroke-width="1.3" stroke-linejoin="round" />
+              <polygon points="-10,-4 10,-4 0,10" fill="#18181b" />
+              <circle cx="-8.5" cy="13" r="4.6" fill="#18181b" />
+              <circle cx="8.5" cy="13" r="4.6" fill="#18181b" />
+              <path d="M -6 22 L 0 16 L 6 22" fill="none" stroke="#181827" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <ellipse cx="-7" cy="2" rx="2.5" ry="7" transform="rotate(-12 -7 2)" fill="#ffffff" opacity="0.24" />
+              <circle cx="0" cy="-25" r="10.5" fill="#18181b" />
+              ${eyesMarkup}
+              ${crumbMarkup}
+              ${zzzMarkup}
+            </g>
+          </g>
+        </g>
+      `;
+    }
+
+    function createLilacCluster(cx, cy, scale = 1) {
+      const petals = [
+        [0, -24, "#c084fc"], [-11, -16, "#a855f7"], [11, -16, "#d8b4fe"],
+        [-16, -5, "#9333ea"], [0, -6, "#e9d5ff"], [16, -5, "#a855f7"],
+        [-12, 8, "#c084fc"], [12, 8, "#9333ea"], [0, 14, "#d8b4fe"],
+        [-6, 23, "#a855f7"], [6, 23, "#c084fc"], [0, 31, "#e9d5ff"]
+      ];
+      return `
+        <g transform="translate(${cx}, ${cy}) scale(${scale})">
+          ${petals.map(([px, py, col]) => `
+            <circle cx="${px}" cy="${py}" r="8.5" fill="${col}" />
+            <circle cx="${px}" cy="${py}" r="2" fill="#fef08a" opacity="0.8" />
+          `).join("")}
+        </g>
+      `;
+    }
+
+    function renderSceneMarkup(dayIndex) {
+      switch (dayIndex) {
+        case 0: {
+          let stepsSvg = "";
+          for (let i = 0; i < 8; i++) {
+            const sx = 120 + i * 70;
+            const sy = 310 - i * 35;
+            stepsSvg += `
+              <rect x="${sx}" y="${sy}" width="94" height="24" rx="6" fill="#a8a29e" stroke="#57534e" stroke-width="2" />
+              <rect x="${sx + 4}" y="${sy + 3}" width="86" height="6" rx="3" fill="#e7e5e4" opacity="0.7" />
+              <rect x="${sx + 10}" y="${sy + 24}" width="74" height="${360 - (sy + 24)}" fill="#78716c" />
+              <line x1="${sx + 46}" y1="${sy + 24}" x2="${sx + 46}" y2="360" stroke="#57534e" stroke-width="1.5" opacity="0.5" />
+            `;
+          }
+          return `
+            <rect width="800" height="360" fill="url(#skyMorning)" />
+            <circle cx="110" cy="72" r="42" fill="#fde047" opacity="0.85" />
+            <circle cx="110" cy="72" r="30" fill="#facc15" />
+            <g fill="#ffffff" opacity="0.85">
+              <circle cx="290" cy="64" r="20" /><circle cx="315" cy="58" r="25" /><circle cx="342" cy="66" r="18" />
+              <circle cx="520" cy="48" r="16" /><circle cx="540" cy="44" r="20" /><circle cx="562" cy="50" r="15" />
+            </g>
+            <path d="M 0 295 Q 260 255 540 285 T 800 270 L 800 360 L 0 360 Z" fill="#4ade80" />
+            <path d="M 0 315 Q 400 290 800 320 L 800 360 L 0 360 Z" fill="#22c55e" />
+            ${stepsSvg}
+            <ellipse cx="145" cy="336" rx="18" ry="8" fill="#16a34a" />
+            <ellipse cx="290" cy="338" rx="22" ry="9" fill="#15803d" />
+            <polygon points="682,66 726,66 718,98 690,98" fill="#ea580c" stroke="#9a3412" stroke-width="2" />
+            <circle cx="704" cy="52" r="14" fill="#f43f5e" />
+            <circle cx="704" cy="52" r="5" fill="#fde047" />
+            ${createBodobacsSVG({ x: 0, y: 0, scale: 0.92, rotate: 16, animClass: "anim-climb" })}
+          `;
+        }
+
+        case 1: {
+          return `
+            <rect width="800" height="360" fill="url(#skyLilac)" />
+            <circle cx="670" cy="75" r="36" fill="#fef08a" opacity="0.9" />
+            <path d="M 0 315 Q 400 280 800 310 L 800 360 L 0 360 Z" fill="#86efac" />
+            <g class="anim-branch">
+              <path d="M -20 220 Q 250 185 520 198 T 740 168" fill="none" stroke="#78350f" stroke-width="14" stroke-linecap="round" />
+              <path d="M 190 202 Q 250 140 310 105" fill="none" stroke="#78350f" stroke-width="8" stroke-linecap="round" />
+              <path d="M 480 196 Q 550 245 615 268" fill="none" stroke="#78350f" stroke-width="7" stroke-linecap="round" />
+              <path d="M 135 198 C 115 165, 155 150, 165 188 Z" fill="#22c55e" />
+              <path d="M 270 192 C 260 155, 300 155, 295 192 Z" fill="#16a34a" />
+              <path d="M 555 186 C 545 148, 588 150, 580 186 Z" fill="#22c55e" />
+              ${createLilacCluster(115, 250, 1.05)}
+              ${createLilacCluster(325, 102, 1.15)}
+              ${createLilacCluster(635, 265, 1.0)}
+              ${createLilacCluster(725, 150, 0.9)}
+              ${createBodobacsSVG({ x: 375, y: 158, scale: 1.05, rotate: 14, animClass: "anim-nod-left", animDelay: "0s" })}
+              ${createBodobacsSVG({ x: 455, y: 158, scale: 1.05, rotate: -14, animClass: "anim-nod-right", animDelay: "0.4s" })}
+            </g>
+          `;
+        }
+
+        case 2: {
+          return `
+            <rect width="800" height="360" fill="url(#skyRose)" />
+            <path d="M 0 305 Q 350 275 800 305 L 800 360 L 0 360 Z" fill="#4ade80" />
+            <path d="M 405 360 C 392 275, 418 195, 402 95" fill="none" stroke="#15803d" stroke-width="14" stroke-linecap="round" />
+            <polygon points="397,278 374,268 398,260" fill="#166534" />
+            <polygon points="410,235 434,225 409,217" fill="#166534" />
+            <polygon points="397,185 373,174 398,167" fill="#166534" />
+            <polygon points="409,142 433,132 408,124" fill="#166534" />
+            <g transform="translate(328, 224) rotate(-18)">
+              <path d="M 70 0 C 35 -24, 10 -14, 0 0 C 10 14, 35 24, 70 0 Z" fill="#22c55e" stroke="#15803d" stroke-width="2" />
+              <line x1="68" y1="0" x2="10" y2="0" stroke="#15803d" stroke-width="1.8" />
+            </g>
+            <g transform="translate(476, 172) rotate(18)">
+              <path d="M -70 0 C -35 -24, -10 -14, 0 0 C -10 14, -35 24, -70 0 Z" fill="#22c55e" stroke="#15803d" stroke-width="2" />
+              <line x1="-68" y1="0" x2="-10" y2="0" stroke="#15803d" stroke-width="1.8" />
+            </g>
+            <g transform="translate(402, 74)">
+              <circle cx="0" cy="0" r="34" fill="#e11d48" />
+              <circle cx="-14" cy="-6" r="22" fill="#f43f5e" />
+              <circle cx="14" cy="-6" r="22" fill="#fb7185" />
+              <path d="M -18 4 Q 0 22 18 4 Q 0 -10 -18 4 Z" fill="#be123c" />
+              <path d="M -10 -8 Q 0 4 10 -8" fill="none" stroke="#ffe4e6" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+            ${createBodobacsSVG({ x: 356, y: 274, scale: 0.9, rotate: 38, animClass: "anim-peek", animDelay: "0s" })}
+            ${createBodobacsSVG({ x: 452, y: 218, scale: 0.9, rotate: -38, animClass: "anim-peek", animDelay: "0.6s" })}
+            ${createBodobacsSVG({ x: 356, y: 156, scale: 0.9, rotate: 42, animClass: "anim-peek", animDelay: "1.2s" })}
+          `;
+        }
+
+        case 3: {
+          const dancers = [
+            { x: 185, y: 256, delay: "0s", flip: false },
+            { x: 328, y: 248, delay: "0.32s", flip: true },
+            { x: 472, y: 248, delay: "0.64s", flip: false },
+            { x: 615, y: 256, delay: "0.96s", flip: true }
+          ];
+          return `
+            <rect width="800" height="360" fill="url(#skyDance)" />
+            <circle cx="400" cy="95" r="56" fill="#fef08a" opacity="0.7" />
+            <path d="M 0 278 Q 400 250 800 278 L 800 360 L 0 360 Z" fill="#4ade80" />
+            <path d="M 0 305 Q 400 285 800 305 L 800 360 L 0 360 Z" fill="#22c55e" />
+            <circle cx="110" cy="312" r="7" fill="#ffffff" /><circle cx="110" cy="312" r="3" fill="#facc15" />
+            <circle cx="255" cy="322" r="7" fill="#f43f5e" /><circle cx="255" cy="322" r="3" fill="#fef08a" />
+            <circle cx="545" cy="320" r="7" fill="#ffffff" /><circle cx="545" cy="320" r="3" fill="#facc15" />
+            <circle cx="695" cy="310" r="7" fill="#a855f7" /><circle cx="695" cy="310" r="3" fill="#fef08a" />
+            <text x="220" y="150" font-size="28" fill="#e11d48" class="anim-note" style="animation-delay: 0s;">♪</text>
+            <text x="395" y="130" font-size="32" fill="#d97706" class="anim-note" style="animation-delay: 0.9s;">♫</text>
+            <text x="565" y="152" font-size="28" fill="#7c3aed" class="anim-note" style="animation-delay: 1.7s;">♩</text>
+            ${dancers.map((d) => createBodobacsSVG({
+              x: d.x,
+              y: d.y,
+              scale: 0.96,
+              flipX: d.flip,
+              animClass: "anim-dance",
+              animDelay: d.delay
+            })).join("")}
+          `;
+        }
+
+        case 4: {
+          const diners = [
+            { x: 155, y: 256, delay: "0s" },
+            { x: 278, y: 244, delay: "0.25s" },
+            { x: 400, y: 262, delay: "0.5s" },
+            { x: 522, y: 244, delay: "0.75s" },
+            { x: 645, y: 256, delay: "1.0s" }
+          ];
+          return `
+            <rect width="800" height="360" fill="url(#skyPicnic)" />
+            <circle cx="120" cy="65" r="34" fill="#fde047" />
+            <path d="M 0 265 Q 400 242 800 265 L 800 360 L 0 360 Z" fill="#4ade80" />
+            <path d="M 0 295 Q 400 280 800 295 L 800 360 L 0 360 Z" fill="#22c55e" />
+            <g transform="translate(215, 294)">
+              <path d="M -8 -24 Q 0 -46 14 -54 Q 18 -34 26 -24" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round" />
+              <ellipse cx="22" cy="-54" rx="12" ry="6" transform="rotate(-20 22 -54)" fill="#22c55e" />
+              <circle cx="-10" cy="-12" r="16" fill="url(#cherryGrad)" />
+              <circle cx="24" cy="-12" r="16" fill="url(#cherryGrad)" />
+              <circle cx="-15" cy="-17" r="3.5" fill="#ffffff" opacity="0.45" />
+              <circle cx="19" cy="-17" r="3.5" fill="#ffffff" opacity="0.45" />
+            </g>
+            <g transform="translate(575, 296)">
+              <path d="M -8 -24 Q 0 -46 14 -54 Q 18 -34 26 -24" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round" />
+              <ellipse cx="22" cy="-54" rx="12" ry="6" transform="rotate(-20 22 -54)" fill="#22c55e" />
+              <circle cx="-10" cy="-12" r="16" fill="url(#cherryGrad)" />
+              <circle cx="24" cy="-12" r="16" fill="url(#cherryGrad)" />
+              <circle cx="-15" cy="-17" r="3.5" fill="#ffffff" opacity="0.45" />
+              <circle cx="19" cy="-17" r="3.5" fill="#ffffff" opacity="0.45" />
+            </g>
+            <g stroke="#15803d" stroke-width="4" stroke-linecap="round" fill="none">
+              <path d="M 95 325 Q 88 295 78 282" /><path d="M 102 325 Q 105 292 114 278" />
+              <path d="M 340 328 Q 332 296 322 284" /><path d="M 348 328 Q 352 294 362 280" />
+              <path d="M 455 328 Q 448 296 438 284" /><path d="M 463 328 Q 468 294 478 280" />
+              <path d="M 705 325 Q 698 295 688 282" /><path d="M 713 325 Q 716 292 726 278" />
+            </g>
+            ${diners.map((d) => createBodobacsSVG({
+              x: d.x,
+              y: d.y,
+              scale: 0.88,
+              animClass: "anim-nibble",
+              animDelay: d.delay
+            })).join("")}
+          `;
+        }
+
+        case 5: {
+          const team = [
+            { x: 145, y: 256, delay: "0s" },
+            { x: 245, y: 256, delay: "0.2s" },
+            { x: 345, y: 256, delay: "0.4s" },
+            { x: 445, y: 256, delay: "0.6s" },
+            { x: 545, y: 256, delay: "0.8s" },
+            { x: 645, y: 256, delay: "1.0s" }
+          ];
+          return `
+            <rect width="800" height="360" fill="url(#skySaturday)" />
+            <circle cx="685" cy="70" r="38" fill="#fb923c" opacity="0.85" />
+            <path d="M 0 275 Q 400 258 800 275 L 800 360 L 0 360 Z" fill="#86efac" />
+            <path d="M 0 294 L 800 294 L 800 336 L 0 336 Z" fill="#fde68a" />
+            <g class="anim-march">
+              <line x1="145" y1="254" x2="645" y2="254" stroke="#991b1b" stroke-width="4" stroke-linecap="round" opacity="0.65" />
+              ${team.map((t) => createBodobacsSVG({
+                x: t.x,
+                y: t.y,
+                scale: 0.82,
+                rotate: 22,
+                holdingCrumb: true,
+                animDelay: t.delay
+              })).join("")}
+            </g>
+          `;
+        }
+
+        case 6:
+        default: {
+          const stars = [
+            [95, 52, "0s"], [195, 85, "0.6s"], [285, 42, "1.2s"],
+            [390, 74, "0.3s"], [495, 46, "1.5s"], [585, 88, "0.9s"],
+            [725, 115, "1.8s"], [145, 130, "1.1s"], [450, 122, "0.4s"]
+          ];
+          const sleepers = [
+            { x: 225, y: 238, rot: -12, delay: "0s" },
+            { x: 315, y: 222, rot: -6, delay: "0.4s" },
+            { x: 405, y: 218, rot: 4, delay: "0.8s" },
+            { x: 495, y: 226, rot: 12, delay: "1.2s" },
+            { x: 270, y: 278, rot: -8, delay: "0.6s" },
+            { x: 375, y: 276, rot: 3, delay: "1.0s" },
+            { x: 475, y: 278, rot: 10, delay: "1.4s" }
+          ];
+          return `
+            <rect width="800" height="360" fill="url(#skyNight)" />
+            <path d="M 665 42 A 34 34 0 1 0 704 88 A 27 27 0 1 1 665 42 Z" fill="#fef08a" />
+            ${stars.map(([sx, sy, d]) => `
+              <g transform="translate(${sx}, ${sy})" class="anim-star" style="animation-delay: ${d};">
+                <polygon points="0,-8 2.2,-2.2 8,0 2.2,2.2 0,8 -2.2,2.2 -8,0 -2.2,-2.2" fill="#fef9c3" />
+              </g>
+            `).join("")}
+            <circle cx="170" cy="185" r="4" fill="#fde047" class="anim-firefly" style="animation-delay: 0s;" />
+            <circle cx="620" cy="175" r="4.5" fill="#fde047" class="anim-firefly" style="animation-delay: 1.8s;" />
+            <path d="M 0 295 Q 400 265 800 295 L 800 360 L 0 360 Z" fill="#064e3b" />
+            <g transform="translate(385, 255)">
+              <path d="M -255 15 C -210 -68, 175 -74, 265 5 C 185 78, -195 82, -255 15 Z" fill="#15803d" stroke="#166534" stroke-width="3" />
+              <path d="M -250 14 Q 0 6 260 5" fill="none" stroke="#4ade80" stroke-width="2.5" opacity="0.55" />
+            </g>
+            ${sleepers.map((s) => createBodobacsSVG({
+              x: s.x,
+              y: s.y,
+              scale: 0.8,
+              rotate: s.rot,
+              sleeping: true,
+              animClass: "anim-sleep",
+              animDelay: s.delay
+            })).join("")}
+          `;
+        }
+      }
+    }
+
+    let currentDay = 0;
+    let isPlaying = false;
+    let isMuted = false;
+
+    const storyAudio = document.getElementById("storyAudio");
+    const dayNavEl = document.getElementById("dayNav");
+    const sceneLayerEl = document.getElementById("sceneLayer");
+    const bugCountTextEl = document.getElementById("bugCountText");
+    const dayTitleLabelEl = document.getElementById("dayTitleLabel");
+    const verseBoxEl = document.getElementById("verseBox");
+    const verseLine1El = document.getElementById("verseLine1");
+    const verseLine2El = document.getElementById("verseLine2");
+    const progressFillEl = document.getElementById("progressFill");
+    const playIconEl = document.getElementById("playIcon");
+    const pauseIconEl = document.getElementById("pauseIcon");
+    const playPauseLabelEl = document.getElementById("playPauseLabel");
+    const soundIconOnEl = document.getElementById("soundIconOn");
+    const soundIconOffEl = document.getElementById("soundIconOff");
+
+    function buildDayButtons() {
+      dayNavEl.innerHTML = DAYS_DATA.map((d, idx) => `
+        <button type="button" data-day="${idx}"
+          class="day-pill px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition flex items-center gap-1 cursor-pointer">
+          <span>${d.short}</span>
+        </button>
+      `).join("");
+
+      dayNavEl.querySelectorAll(".day-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.day);
+          selectDay(idx, true);
+        });
+      });
+    }
+
+    function updateNavHighlight() {
+      dayNavEl.querySelectorAll(".day-pill").forEach((btn, idx) => {
+        if (idx === currentDay) {
+          btn.className = "day-pill px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition flex items-center gap-1 cursor-pointer bg-red-600 text-white shadow-xs scale-105";
+        } else {
+          btn.className = "day-pill px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition flex items-center gap-1 cursor-pointer bg-amber-100/90 hover:bg-amber-200 text-amber-900";
+        }
+      });
+    }
+
+    function renderCurrentDay() {
+      const data = DAYS_DATA[currentDay];
+      sceneLayerEl.innerHTML = renderSceneMarkup(currentDay);
+      bugCountTextEl.textContent = `${data.count} bodobács`;
+      dayTitleLabelEl.textContent = data.name;
+
+      verseBoxEl.classList.remove("verse-fade");
+      void verseBoxEl.offsetWidth;
+      verseBoxEl.classList.add("verse-fade");
+      verseLine1El.textContent = data.line1;
+      verseLine2El.textContent = data.line2;
+
+      updateNavHighlight();
+    }
+
+    function updatePlayButtonUI() {
+      if (isPlaying) {
+        playIconEl.classList.add("hidden");
+        pauseIconEl.classList.remove("hidden");
+        playPauseLabelEl.textContent = "Szünet";
+      } else {
+        playIconEl.classList.remove("hidden");
+        pauseIconEl.classList.add("hidden");
+        playPauseLabelEl.textContent = "Lejátszás";
+      }
+    }
+
+    function startAudioPlayback() {
+      storyAudio.play().then(() => {
+        isPlaying = true;
+        updatePlayButtonUI();
+      }).catch(() => {
+        isPlaying = false;
+        updatePlayButtonUI();
+      });
+    }
+
+    function selectDay(idx, seekAndPlay = false) {
+      currentDay = (idx + DAYS_DATA.length) % DAYS_DATA.length;
+      renderCurrentDay();
+
+      if (seekAndPlay) {
+        storyAudio.currentTime = DAYS_DATA[currentDay].audioStartSec;
+        startAudioPlayback();
+      }
+    }
+
+    storyAudio.addEventListener("timeupdate", () => {
+      const t = storyAudio.currentTime;
+      const totalDur = storyAudio.duration || 44.5;
+      progressFillEl.style.width = `${Math.min(100, (t / totalDur) * 100)}%`;
+
+      const matchedIdx = DAYS_DATA.findIndex((d, idx) => {
+        const isLast = idx === DAYS_DATA.length - 1;
+        return t >= d.audioStartSec && (isLast || t < d.audioEndSec);
+      });
+
+      if (matchedIdx !== -1 && matchedIdx !== currentDay) {
+        currentDay = matchedIdx;
+        renderCurrentDay();
+      }
+    });
+
+    storyAudio.addEventListener("ended", () => {
+      isPlaying = false;
+      updatePlayButtonUI();
+      progressFillEl.style.width = "100%";
+    });
+
+    document.getElementById("playPauseBtn").addEventListener("click", () => {
+      if (isPlaying) {
+        storyAudio.pause();
+        isPlaying = false;
+        updatePlayButtonUI();
+      } else {
+        if (storyAudio.ended) {
+          storyAudio.currentTime = 0;
+          currentDay = 0;
+          renderCurrentDay();
+        }
+        startAudioPlayback();
+      }
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      selectDay(currentDay - 1, true);
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      selectDay(currentDay + 1, true);
+    });
+
+    document.getElementById("muteBtn").addEventListener("click", () => {
+      isMuted = !isMuted;
+      storyAudio.muted = isMuted;
+      soundIconOnEl.classList.toggle("hidden", isMuted);
+      soundIconOffEl.classList.toggle("hidden", !isMuted);
+    });
+
+    buildDayButtons();
+    renderCurrentDay();
+    updatePlayButtonUI();
+  </script>
+</body>
+</html>
