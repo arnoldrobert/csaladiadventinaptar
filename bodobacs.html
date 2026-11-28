@@ -151,7 +151,11 @@
       animation: antennaBob 1.3s ease-in-out infinite;
     }
 
-    .anim-climb { animation: climbSteps 5.2s ease-in-out infinite alternate; }
+    .anim-climb { animation: climbSteps 5.8s ease-in-out forwards; }
+
+    #sceneSvg.paused * {
+      animation-play-state: paused !important;
+    }
     .anim-branch { transform-origin: 40px 210px; animation: branchSway 4s ease-in-out infinite; }
     .anim-nod-left { transform-box: fill-box; transform-origin: 50% 80%; animation: nodLeft 2.2s ease-in-out infinite; }
     .anim-nod-right { transform-box: fill-box; transform-origin: 50% 80%; animation: nodRight 2.2s ease-in-out infinite; }
@@ -308,7 +312,7 @@
         name: "Hétfő",
         count: 1,
         audioStartSec: 0.0,
-        audioEndSec: 6,
+        audioEndSec: 5.8,
         line1: "Egy bodobácsot látok hétfőn,",
         line2: "fölfele megy a hosszú lépcsőn."
       },
@@ -316,7 +320,7 @@
         short: "K",
         name: "Kedd",
         count: 2,
-        audioStartSec: 6,
+        audioStartSec: 5.8,
         audioEndSec: 11.8,
         line1: "Két bodobácsot látok kedden,",
         line2: "orgona ágán ülnek ketten."
