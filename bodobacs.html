@@ -156,6 +156,7 @@
     #sceneSvg.paused * {
       animation-play-state: paused !important;
     }
+
     .anim-branch { transform-origin: 40px 210px; animation: branchSway 4s ease-in-out infinite; }
     .anim-nod-left { transform-box: fill-box; transform-origin: 50% 80%; animation: nodLeft 2.2s ease-in-out infinite; }
     .anim-nod-right { transform-box: fill-box; transform-origin: 50% 80%; animation: nodRight 2.2s ease-in-out infinite; }
@@ -198,7 +199,7 @@
 
     <!-- Középső mesekönyv-jelenet -->
     <main class="relative flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden bg-gradient-to-b from-sky-100 to-amber-50">
-      <svg id="sceneSvg" viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">
+      <svg id="sceneSvg" viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice" class="w-full h-full block paused">
         <defs>
           <linearGradient id="skyMorning" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#bae6fd" />
@@ -718,6 +719,7 @@
 
     const storyAudio = document.getElementById("storyAudio");
     const dayNavEl = document.getElementById("dayNav");
+    const sceneSvgEl = document.getElementById("sceneSvg");
     const sceneLayerEl = document.getElementById("sceneLayer");
     const bugCountTextEl = document.getElementById("bugCountText");
     const dayTitleLabelEl = document.getElementById("dayTitleLabel");
@@ -777,14 +779,19 @@
         playIconEl.classList.add("hidden");
         pauseIconEl.classList.remove("hidden");
         playPauseLabelEl.textContent = "Szünet";
+        sceneSvgEl.classList.remove("paused");
       } else {
         playIconEl.classList.remove("hidden");
         pauseIconEl.classList.add("hidden");
         playPauseLabelEl.textContent = "Lejátszás";
+        sceneSvgEl.classList.add("paused");
       }
     }
 
     function startAudioPlayback() {
+      if (storyAudio.currentTime < 0.1) {
+        renderCurrentDay();
+      }
       storyAudio.play().then(() => {
         isPlaying = true;
         updatePlayButtonUI();
