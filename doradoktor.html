@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dóra doktor – Interaktív mesekönyv</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,500&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .font-storybook {
+      font-family: 'Lora', Georgia, serif;
+    }
+
+    @keyframes verseAppear {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes headTilt {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    @keyframes waveHand {
+      0%, 100% { transform: rotate(-10deg); }
+      50% { transform: rotate(14deg); }
+    }
+
+    @keyframes snowFall {
+      0% { transform: translateY(-18px) translateX(0px); opacity: 0; }
+      20% { opacity: 0.95; }
+      80% { opacity: 0.9; }
+      100% { transform: translateY(330px) translateX(18px); opacity: 0; }
+    }
+
+    @keyframes sneezeShake {
+      0%, 60%, 100% { transform: rotate(0deg) translateY(0px); }
+      70% { transform: rotate(-8deg) translateY(-4px); }
+      82% { transform: rotate(10deg) translateY(3px); }
+      92% { transform: rotate(-3deg) translateY(0px); }
+    }
+
+    @keyframes puffAppear {
+      0%, 65% { opacity: 0; transform: scale(0.5); }
+      80% { opacity: 1; transform: scale(1.1); }
+      100% { opacity: 0; transform: scale(1.35) translateX(12px); }
+    }
+
+    @keyframes floatTool {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-10px) rotate(5deg); }
+    }
+
+    @keyframes beamGlow {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.85; }
+    }
+
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.22); }
+      45% { transform: scale(0.96); }
+      65% { transform: scale(1.16); }
+    }
+
+    @keyframes tapRipple {
+      0% { transform: scale(0.5); opacity: 0.9; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    @keyframes floatHeart {
+      0% { transform: translateY(0px) scale(0.8) rotate(-6deg); opacity: 0; }
+      25% { opacity: 0.95; }
+      100% { transform: translateY(-56px) scale(1.15) rotate(8deg); opacity: 0; }
+    }
+
+    @keyframes sparkleTwinkle {
+      0%, 100% { opacity: 0.3; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    #sceneSvg.paused * {
+      animation-play-state: paused !important;
+    }
+
+    .anim-bob { transform-box: fill-box; transform-origin: 50% 80%; animation: gentleBob 2.6s ease-in-out infinite; }
+    .anim-tilt { transform-box: fill-box; transform-origin: 50% 85%; animation: headTilt 2.8s ease-in-out infinite; }
+    .anim-wave { transform-box: fill-box; transform-origin: 15% 20%; animation: waveHand 1.6s ease-in-out infinite; }
+    .anim-snow { animation: snowFall 5.2s linear infinite; }
+    .anim-sneeze { transform-box: fill-box; transform-origin: 50% 85%; animation: sneezeShake 2.6s ease-in-out infinite; }
+    .anim-puff { transform-box: fill-box; transform-origin: 0% 50%; animation: puffAppear 2.6s ease-out infinite; }
+    .anim-tool { transform-box: fill-box; transform-origin: 50% 50%; animation: floatTool 2.4s ease-in-out infinite; }
+    .anim-beam { animation: beamGlow 1.8s ease-in-out infinite; }
+    .anim-heart { transform-box: fill-box; transform-origin: 50% 50%; animation: heartPulse 1.3s ease-in-out infinite; }
+    .anim-ripple { transform-box: fill-box; transform-origin: 50% 50%; animation: tapRipple 1.6s ease-out infinite; }
+    .anim-float-heart { transform-box: fill-box; transform-origin: 50% 50%; animation: floatHeart 3s ease-out infinite; }
+    .anim-sparkle { transform-box: fill-box; transform-origin: 50% 50%; animation: sparkleTwinkle 2.2s ease-in-out infinite; }
+    .verse-fade { animation: verseAppear 0.35s ease-out; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col justify-between select-none bg-teal-100/80 p-1.5 sm:p-2.5">
+  <audio id="storyAudio" src="doradoktor.mp3" preload="auto"></audio>
+
+  <div class="w-full h-full flex flex-col justify-between rounded-2xl overflow-hidden border-2 border-teal-300/90 bg-amber-50/95 shadow-lg">
+    <!-- Felső jelenetválasztó sáv -->
+    <header class="px-2.5 py-2 sm:px-4 sm:py-2.5 bg-white/90 border-b border-teal-200/80 flex items-center justify-between gap-1.5 shrink-0">
+      <div id="sceneNav" class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-0.5"></div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-100 border border-rose-200 text-rose-900 font-extrabold text-xs sm:text-sm shadow-xs">
+          <span>🩺</span>
+          <span id="sceneBadgeText">1 / 7</span>
+        </span>
+        <button id="muteBtn" type="button" aria-label="Hang ki- és bekapcsolása"
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-teal-50 hover:bg-teal-100 border border-teal-300 text-teal-900 flex items-center justify-center transition cursor-pointer">
+          <svg id="soundIconOn" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="soundIconOff" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-rose-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Középső mesekönyv-jelenet -->
+    <main class="relative flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden bg-gradient-to-b from-sky-100 to-teal-50">
+      <svg id="sceneSvg" viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice" class="w-full h-full block paused">
+        <defs>
+          <linearGradient id="skyWinter" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#bae6fd" />
+            <stop offset="65%" stop-color="#e0f2fe" />
+            <stop offset="100%" stop-color="#f8fafc" />
+          </linearGradient>
+          <linearGradient id="bgClinic" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fef9c3" />
+            <stop offset="65%" stop-color="#ecfdf5" />
+            <stop offset="100%" stop-color="#d1fae5" />
+          </linearGradient>
+          <linearGradient id="bgWarmRoom" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffedd5" />
+            <stop offset="60%" stop-color="#fef3c7" />
+            <stop offset="100%" stop-color="#ccfbf1" />
+          </linearGradient>
+          <linearGradient id="bgCheckup" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e0f2fe" />
+            <stop offset="60%" stop-color="#f0fdf4" />
+            <stop offset="100%" stop-color="#dcfce7" />
+          </linearGradient>
+          <linearGradient id="bgHeart" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffe4e6" />
+            <stop offset="55%" stop-color="#fef3c7" />
+            <stop offset="100%" stop-color="#ccfbf1" />
+          </linearGradient>
+          <linearGradient id="lightBeamGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
+          </linearGradient>
+          <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.18" />
+          </filter>
+        </defs>
+        <g id="sceneLayer"></g>
+      </svg>
+
+      <!-- Aktuális rész címkéje -->
+      <div class="absolute top-2.5 left-3 px-3 py-1 rounded-full bg-white/90 backdrop-blur-xs border border-teal-200 shadow-xs flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+        <span id="sceneTitleLabel" class="text-xs sm:text-sm font-extrabold text-teal-950 tracking-wide">1. rész · Téli segítség</span>
+      </div>
+    </main>
+
+    <!-- Alsó versszak és vezérlő sáv -->
+    <footer class="px-3 py-2.5 sm:px-5 sm:py-3 bg-white/95 border-t border-teal-200/90 shrink-0">
+      <div class="w-full h-1.5 bg-teal-100 rounded-full overflow-hidden mb-2">
+        <div id="progressFill" class="h-full bg-teal-600 rounded-full transition-all duration-150" style="width: 0%;"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 sm:gap-3">
+        <button id="prevBtn" type="button" aria-label="Előző versszak"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-teal-50 hover:bg-teal-100 active:scale-95 border border-teal-300 text-teal-900 flex items-center justify-center shadow-xs transition shrink-0 cursor-pointer">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <div id="verseBox" class="flex-1 text-center px-1 min-h-[2.8rem] sm:min-h-[3.2rem] flex flex-col justify-center">
+          <p id="verseLine1" class="font-storybook text-sm sm:text-lg font-bold text-slate-900 leading-snug">
+            Dóra doktor segít, hogyha baj van,
+          </p>
+          <p id="verseLine2" class="font-storybook text-sm sm:text-lg font-semibold text-teal-800 leading-snug">
+            meggyógyít, ha tüsszögsz hideg téli fagyban.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="playPauseBtn" type="button" aria-label="Lejátszás vagy szünet"
+            class="h-10 sm:h-11 px-3 sm:px-4 rounded-full bg-teal-600 hover:bg-teal-700 active:scale-95 border-2 border-amber-300 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer">
+            <svg id="playIcon" class="w-4 h-4 sm:w-5 sm:h-5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg id="pauseIcon" class="w-4 h-4 sm:w-5 sm:h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+            </svg>
+            <span id="playPauseLabel">Lejátszás</span>
+          </button>
+
+          <button id="nextBtn" type="button" aria-label="Következő versszak"
+            class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-teal-50 hover:bg-teal-100 active:scale-95 border border-teal-300 text-teal-900 flex items-center justify-center shadow-xs transition cursor-pointer">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Ha még finomítani szeretnéd a váltásokat, elég csak ezt az egy számot módosítani (pl. 0.4 vagy -0.4):
+    const ELTOLAS_MP = 0.0;
+
+    const ALAP_IDOK = [
+      {
+        short: "1",
+        title: "1. rész · Téli segítség",
+        start: 0.0,
+        end: 8.5,
+        line1: "Dóra doktor segít, hogyha baj van,",
+        line2: "meggyógyít, ha tüsszögsz hideg téli fagyban."
+      },
+      {
+        short: "2",
+        title: "2. rész · A szürke táska",
+        start: 8.5,
+        end: 15.8,
+        line1: "Dóra doktor hoz egy szürke táskát,",
+        line2: "táskájában kötszer, lázmérőt és lámpát."
+      },
+      {
+        short: "3",
+        title: "3. rész · Kötés a térdre",
+        start: 15.8,
+        end: 22.2,
+        line1: "Dóra doktor beköti a térdedet,",
+        line2: "mindig jó a kedve, nem kell tőle félned."
+      },
+      {
+        short: "4",
+        title: "4. rész · Torokvizsgálat",
+        start: 22.2,
+        end: 29.2,
+        line1: "Dóra doktor tudja, mi a gondod:",
+        line2: "nagyra nyisd a szádat, megnézi a torkod!"
+      },
+      {
+        short: "5",
+        title: "5. rész · Láz és szívhang",
+        start: 29.2,
+        end: 35.8,
+        line1: "Dóra doktor megméri a lázad,",
+        line2: "hallgatja a szíved, kocogtatja hátad."
+      },
+      {
+        short: "6",
+        title: "6. rész · Fül és pulzus",
+        start: 35.8,
+        end: 42.5,
+        line1: "Dóra doktor füleidet nézi,",
+        line2: "megfogja a csuklód, pulzusodat méri."
+      },
+      {
+        short: "7",
+        title: "7. rész · Mindenki szereti",
+        start: 42.5,
+        end: 52.0,
+        line1: "Dóra doktort sok beteg várja,",
+        line2: "minden gyerek mélyen kis szívébe zárja."
+      }
+    ];
+
+    const SCENES_DATA = ALAP_IDOK.map((s, idx) => ({
+      ...s,
+      audioStartSec: idx === 0 ? 0.0 : Math.max(0, s.start + ELTOLAS_MP),
+      audioEndSec: Math.max(0.5, s.end + ELTOLAS_MP)
+    }));
+
+    function createDoraDoktorSVG(opts = {}) {
+      const {
+        x = 0,
+        y = 0,
+        scale = 1,
+        flipX = false,
+        animClass = "anim-bob",
+        waving = false,
+        holdingTool = "none" // "none" | "bag" | "flashlight" | "stethoscope" | "otoscope"
+      } = opts;
+
+      const scaleX = flipX ? -scale : scale;
+
+      const rightArmMarkup = waving
+        ? `
+          <g class="anim-wave">
+            <path d="M 22 -32 Q 44 -52 50 -70" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" />
+            <path d="M 22 -32 Q 44 -52 50 -70" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round" />
+            <circle cx="51" cy="-73" r="6.5" fill="#fed7aa" />
+          </g>
+        `
+        : holdingTool === "flashlight"
+          ? `
+            <path d="M 22 -32 Q 42 -28 54 -34" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" />
+            <circle cx="56" cy="-35" r="6" fill="#fed7aa" />
+            <g transform="translate(58, -37) rotate(-10)">
+              <rect x="0" y="-4" width="22" height="8" rx="3" fill="#475569" />
+              <rect x="18" y="-5" width="6" height="10" rx="1.5" fill="#f59e0b" />
+              <polygon points="24,-4 125,-34 125,34 24,4" fill="url(#lightBeamGrad)" class="anim-beam" />
+            </g>
+          `
+          : holdingTool === "otoscope"
+            ? `
+              <path d="M 22 -32 Q 42 -36 52 -46" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" />
+              <circle cx="54" cy="-48" r="6" fill="#fed7aa" />
+              <g transform="translate(54, -52) rotate(-25)">
+                <rect x="-3" y="-12" width="6" height="16" rx="2" fill="#334155" />
+                <polygon points="-4,-12 14,-15 14,-9 -4,-10" fill="#0d9488" />
+                <circle cx="15" cy="-12" r="2.5" fill="#fef08a" />
+              </g>
+            `
+            : `
+              <path d="M 22 -32 Q 34 -12 30 8" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" />
+              <circle cx="30" cy="10" r="6" fill="#fed7aa" />
+            `;
+
+      const leftArmMarkup = holdingTool === "bag"
+        ? `
+          <path d="M -22 -32 Q -34 -10 -32 10" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" />
+          <circle cx="-32" cy="12" r="6" fill="#fed7aa" />
+          <g transform="translate(-32, 34)">
+            <path d="M -10 -22 C -10 -30, 10 -30, 10 -22" fill="none" stroke="#334155" stroke-width="3.5" />
+            <rect x="-24" y="-22" width="48" height="34" rx="7" fill="#64748b" stroke="#334155" stroke-width="2" />
+            <rect x="-24" y="-10" width="48" height="4" fill="#475569" />
+            <circle cx="0" cy="-3" r="9" fill="#ffffff" />
+            <rect x="-2" y="-8" width="4" height="10" rx="1" fill="#e11d48" />
+            <rect x="-5" y="-5" width="10" height="4" rx="1" fill="#e11d48" />
+          </g>
+        `
+        : `
+          <path d="M -22 -32 Q -34 -12 -30 8" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" />
+          <circle cx="-30" cy="10" r="6" fill="#fed7aa" />
+        `;
+
+      return `
+        <g transform="translate(${x}, ${y}) scale(${scaleX}, ${scale})">
+          <g class="${animClass}" filter="url(#softShadow)">
+            <!-- Lábak és cipő -->
+            <rect x="-13" y="42" width="9" height="34" rx="4" fill="#1e293b" />
+            <rect x="4" y="42" width="9" height="34" rx="4" fill="#1e293b" />
+            <ellipse cx="-10" cy="78" rx="9" ry="5" fill="#0f766e" />
+            <ellipse cx="9" cy="78" rx="9" ry="5" fill="#0f766e" />
+
+            <!-- Hátsó haj -->
+            <circle cx="-22" cy="-78" r="13" fill="#78350f" />
+            <path d="M -24 -76 Q -34 -54 -24 -40 Q -14 -54 -18 -72 Z" fill="#92400e" />
+
+            <!-- Fehér doktori köpeny és mentazöld felső -->
+            <path d="M -20 -42 L 20 -42 L 26 48 L -26 48 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" stroke-linejoin="round" />
+            <polygon points="-10,-42 10,-42 0,-16" fill="#2dd4bf" />
+            <line x1="0" y1="-16" x2="0" y2="48" stroke="#cbd5e1" stroke-width="1.6" />
+            <circle cx="4" cy="-4" r="2" fill="#94a3b8" />
+            <circle cx="4" cy="10" r="2" fill="#94a3b8" />
+            <circle cx="4" cy="24" r="2" fill="#94a3b8" />
+
+            <!-- Sztetoszkóp a nyakban -->
+            <path d="M -11 -42 C -14 -20, 14 -20, 11 -42" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+            <path d="M 11 -26 Q 18 -14 14 -4" fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="14" cy="-2" r="4.5" fill="#94a3b8" stroke="#334155" stroke-width="1.5" />
+
+            <!-- Karok -->
+            ${leftArmMarkup}
+            ${rightArmMarkup}
+
+            <!-- Fej és arc -->
+            <g class="anim-tilt">
+              <rect x="-5" y="-50" width="10" height="10" rx="4" fill="#fed7aa" />
+              <circle cx="0" cy="-70" r="21" fill="#fed7aa" />
+              <!-- Barna haj elöl -->
+              <path d="M -21 -72 C -21 -92, 21 -92, 21 -72 C 14 -80, 4 -81, -4 -77 C -10 -74, -16 -73, -21 -72 Z" fill="#78350f" />
+              <!-- Szemek és mosoly -->
+              <circle cx="-7" cy="-70" r="2.6" fill="#1e293b" />
+              <circle cx="7" cy="-70" r="2.6" fill="#1e293b" />
+              <circle cx="-6.2" cy="-70.8" r="0.9" fill="#ffffff" />
+              <circle cx="7.8" cy="-70.8" r="0.9" fill="#ffffff" />
+              <ellipse cx="-12" cy="-65" rx="3.2" ry="1.8" fill="#fda4af" opacity="0.7" />
+              <ellipse cx="12" cy="-65" rx="3.2" ry="1.8" fill="#fda4af" opacity="0.7" />
+              <path d="M -6 -61 Q 0 -55 6 -61" fill="none" stroke="#be123c" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+          </g>
+        </g>
+      `;
+    }
+
+    function createGyerekSVG(opts = {}) {
+      const {
+        x = 0,
+        y = 0,
+        scale = 1,
+        flipX = false,
+        shirtColor = "#38bdf8",
+        hairColor = "#d97706",
+        winterGear = false,
+        kneeBandage = false,
+        mouthOpen = false,
+        sitting = false,
+        animClass = "anim-bob"
+      } = opts;
+
+      const scaleX = flipX ? -scale : scale;
+
+      const legsMarkup = sitting
+        ? `
+          <rect x="-12" y="26" width="22" height="9" rx="4" fill="#1e3a8a" />
+          <rect x="4" y="26" width="9" height="24" rx="4" fill="#1e3a8a" />
+          <ellipse cx="9" cy="51" rx="8" ry="4.5" fill="#f43f5e" />
+          ${kneeBandage ? `
+            <rect x="2" y="25" width="12" height="10" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+            <line x1="2" y1="30" x2="14" y2="30" stroke="#94a3b8" stroke-width="1" />
+          ` : ""}
+        `
+        : `
+          <rect x="-10" y="28" width="8" height="26" rx="4" fill="#1e3a8a" />
+          <rect x="2" y="28" width="8" height="26" rx="4" fill="#1e3a8a" />
+          <ellipse cx="-7" cy="56" rx="8" ry="4.5" fill="#f43f5e" />
+          <ellipse cx="7" cy="56" rx="8" ry="4.5" fill="#f43f5e" />
+        `;
+
+      const mouthMarkup = mouthOpen
+        ? `<ellipse cx="0" cy="-42" rx="6" ry="7.5" fill="#9f1239" stroke="#881337" stroke-width="1.5" />
+           <ellipse cx="0" cy="-39" rx="3.5" ry="3" fill="#fb7185" />`
+        : `<path d="M -5 -44 Q 0 -39 5 -44" fill="none" stroke="#be123c" stroke-width="2" stroke-linecap="round" />`;
+
+      const winterHatAndScarf = winterGear
+        ? `
+          <rect x="-14" y="-32" width="28" height="8" rx="4" fill="#f43f5e" />
+          <rect x="4" y="-26" width="7" height="16" rx="3" fill="#e11d48" />
+          <path d="M -18 -58 C -18 -76, 18 -76, 18 -58 Z" fill="#f43f5e" />
+          <rect x="-19" y="-61" width="38" height="6" rx="3" fill="#fde047" />
+          <circle cx="0" cy="-76" r="6" fill="#fde047" />
+        `
+        : "";
+
+      return `
+        <g transform="translate(${x}, ${y}) scale(${scaleX}, ${scale})">
+          <g class="${animClass}" filter="url(#softShadow)">
+            ${legsMarkup}
+            <rect x="-16" y="-28" width="32" height="58" rx="12" fill="${shirtColor}" />
+            <path d="M -16 -18 L -26 2" stroke="${shirtColor}" stroke-width="9" stroke-linecap="round" />
+            <path d="M 16 -18 L 26 2" stroke="${shirtColor}" stroke-width="9" stroke-linecap="round" />
+            <circle cx="-26" cy="3" r="5" fill="#fed7aa" />
+            <circle cx="26" cy="3" r="5" fill="#fed7aa" />
+
+            <!-- Fej -->
+            <circle cx="0" cy="-50" r="18" fill="#fed7aa" />
+            <path d="M -18 -52 C -18 -70, 18 -70, 18 -52 C 10 -58, -10 -58, -18 -52 Z" fill="${hairColor}" />
+            <circle cx="-6" cy="-51" r="2.3" fill="#1e293b" />
+            <circle cx="6" cy="-51" r="2.3" fill="#1e293b" />
+            <ellipse cx="-10" cy="-46" rx="2.8" ry="1.6" fill="#fda4af" opacity="0.7" />
+            <ellipse cx="10" cy="-46" rx="2.8" ry="1.6" fill="#fda4af" opacity="0.7" />
+            ${mouthMarkup}
+            ${winterHatAndScarf}
+          </g>
+        </g>
+      `;
+    }
+
+    function renderSceneMarkup(sceneIndex) {
+      switch (sceneIndex) {
+        case 0: {
+          const flakes = [
+            [80, 30, "0s"], [190, 65, "1.1s"], [310, 20, "2.2s"], [430, 50, "0.6s"],
+            [560, 25, "1.8s"], [690, 60, "2.8s"], [140, 120, "3.1s"], [490, 110, "1.5s"], [740, 125, "0.9s"]
+          ];
+          return `
+            <rect width="800" height="360" fill="url(#skyWinter)" />
+            <path d="M 0 275 Q 250 245 520 270 T 800 255 L 800 360 L 0 360 Z" fill="#e2e8f0" />
+            <path d="M 0 295 Q 400 275 800 300 L 800 360 L 0 360 Z" fill="#ffffff" />
+            <!-- Fenyőfák -->
+            <polygon points="110,165 75,265 145,265" fill="#15803d" />
+            <polygon points="110,130 82,210 138,210" fill="#16a34a" />
+            <polygon points="690,175 655,270 725,270" fill="#15803d" />
+            <polygon points="690,140 662,215 718,215" fill="#16a34a" />
+            ${flakes.map(([fx, fy, d]) => `
+              <circle cx="${fx}" cy="${fy}" r="4.5" fill="#ffffff" class="anim-snow" style="animation-delay: ${d};" />
+            `).join("")}
+
+            ${createDoraDoktorSVG({ x: 310, y: 215, scale: 1.05, waving: true })}
+            ${createGyerekSVG({ x: 485, y: 235, scale: 1.02, flipX: true, winterGear: true, animClass: "anim-sneeze" })}
+
+            <!-- Tüsszentés felhőcske -->
+            <g transform="translate(415, 185)" class="anim-puff">
+              <circle cx="0" cy="0" r="10" fill="#ffffff" opacity="0.9" />
+              <circle cx="-12" cy="-5" r="8" fill="#e0f2fe" opacity="0.9" />
+              <text x="-38" y="-14" fill="#0369a1" font-size="15" font-weight="800" font-family="Nunito, sans-serif">Hapci!</text>
+            </g>
+          `;
+        }
+
+        case 1: {
+          return `
+            <rect width="800" height="360" fill="url(#bgClinic)" />
+            <rect x="0" y="285" width="800" height="75" fill="#a7f3d0" />
+            <!-- Ablak a háttérben -->
+            <rect x="90" y="55" width="130" height="120" rx="12" fill="#e0f2fe" stroke="#94a3b8" stroke-width="4" />
+            <line x1="155" y1="55" x2="155" y2="175" stroke="#94a3b8" stroke-width="3" />
+            <line x1="90" y1="115" x2="220" y2="115" stroke="#94a3b8" stroke-width="3" />
+
+            <!-- Dóra doktor -->
+            ${createDoraDoktorSVG({ x: 295, y: 215, scale: 1.08, waving: false })}
+
+            <!-- Asztal és rajta a nagy szürke táska -->
+            <rect x="420" y="230" width="230" height="16" rx="6" fill="#d97706" />
+            <rect x="440" y="246" width="14" height="65" fill="#b45309" />
+            <rect x="615" y="246" width="14" height="65" fill="#b45309" />
+
+            <g transform="translate(535, 198)" filter="url(#softShadow)">
+              <path d="M -22 -36 C -22 -52, 22 -52, 22 -36" fill="none" stroke="#334155" stroke-width="6" />
+              <rect x="-54" y="-36" width="108" height="68" rx="14" fill="#64748b" stroke="#334155" stroke-width="3" />
+              <rect x="-54" y="-12" width="108" height="7" fill="#475569" />
+              <circle cx="0" cy="4" r="16" fill="#ffffff" />
+              <rect x="-3.5" y="-5" width="7" height="18" rx="1.5" fill="#e11d48" />
+              <rect x="-9" y="0.5" width="18" height="7" rx="1.5" fill="#e11d48" />
+            </g>
+
+            <!-- Lebegő eszközök a táska felett: kötszer, lázmérő, lámpa -->
+            <g transform="translate(445, 95)" class="anim-tool" style="animation-delay: 0s;" filter="url(#softShadow)">
+              <circle cx="0" cy="0" r="28" fill="#ffffff" opacity="0.85" />
+              <circle cx="0" cy="0" r="15" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5" />
+              <circle cx="0" cy="0" r="6" fill="#cbd5e1" />
+              <path d="M 12 8 Q 22 18 14 24" fill="none" stroke="#f8fafc" stroke-width="6" stroke-linecap="round" />
+            </g>
+
+            <g transform="translate(535, 72)" class="anim-tool" style="animation-delay: 0.5s;" filter="url(#softShadow)">
+              <circle cx="0" cy="0" r="28" fill="#ffffff" opacity="0.85" />
+              <g transform="rotate(-35)">
+                <rect x="-5" y="-20" width="10" height="36" rx="5" fill="#e2e8f0" stroke="#64748b" stroke-width="2" />
+                <circle cx="0" cy="12" r="6" fill="#e11d48" />
+                <rect x="-2" y="-10" width="4" height="20" fill="#e11d48" />
+              </g>
+            </g>
+
+            <g transform="translate(625, 95)" class="anim-tool" style="animation-delay: 1.0s;" filter="url(#softShadow)">
+              <circle cx="0" cy="0" r="28" fill="#ffffff" opacity="0.85" />
+              <g transform="rotate(-25)">
+                <rect x="-14" y="-6" width="22" height="12" rx="3" fill="#334155" />
+                <polygon points="8,-7 16,-10 16,10 8,7" fill="#f59e0b" />
+                <circle cx="19" cy="0" r="4" fill="#fef08a" />
+              </g>
+            </g>
+          `;
+        }
+
+        case 2: {
+          return `
+            <rect width="800" height="360" fill="url(#bgWarmRoom)" />
+            <rect x="0" y="285" width="800" height="75" fill="#99f6e4" />
+            <!-- Vizsgálóágy -->
+            <rect x="430" y="220" width="210" height="22" rx="8" fill="#0d9488" />
+            <rect x="450" y="242" width="14" height="55" fill="#115e59" />
+            <rect x="605" y="242" width="14" height="55" fill="#115e59" />
+
+            <!-- Dóra doktor -->
+            ${createDoraDoktorSVG({ x: 350, y: 218, scale: 1.06, waving: false })}
+            <!-- Gyerek bekötött térddel -->
+            ${createGyerekSVG({ x: 515, y: 194, scale: 1.05, flipX: true, sitting: true, kneeBandage: true, shirtColor: "#fb923c" })}
+
+            <!-- Vidám csillagok a kötés körül -->
+            <g transform="translate(465, 210)" class="anim-sparkle" style="animation-delay: 0s;">
+              <polygon points="0,-10 3,-3 10,0 3,3 0,10 -3,3 -10,0 -3,-3" fill="#facc15" />
+            </g>
+            <g transform="translate(430, 175)" class="anim-sparkle" style="animation-delay: 0.7s;">
+              <polygon points="0,-8 2.5,-2.5 8,0 2.5,2.5 0,8 -2.5,2.5 -8,0 -2.5,-2.5" fill="#fb7185" />
+            </g>
+          `;
+        }
+
+        case 3: {
+          return `
+            <rect width="800" height="360" fill="url(#bgCheckup)" />
+            <rect x="0" y="285" width="800" height="75" fill="#bbf7d0" />
+            <!-- Szék -->
+            <rect x="485" y="225" width="95" height="16" rx="6" fill="#0284c7" />
+            <rect x="498" y="241" width="12" height="55" fill="#0369a1" />
+            <rect x="556" y="241" width="12" height="55" fill="#0369a1" />
+
+            <!-- Dóra doktor lámpával világít -->
+            ${createDoraDoktorSVG({ x: 325, y: 215, scale: 1.08, holdingTool: "flashlight" })}
+            <!-- Gyerek nagyra nyitott szájjal -->
+            ${createGyerekSVG({ x: 530, y: 198, scale: 1.06, flipX: true, sitting: true, mouthOpen: true, shirtColor: "#38bdf8", hairColor: "#78350f" })}
+          `;
+        }
+
+        case 4: {
+          return `
+            <rect width="800" height="360" fill="url(#bgClinic)" />
+            <rect x="0" y="285" width="800" height="75" fill="#a7f3d0" />
+
+            ${createDoraDoktorSVG({ x: 335, y: 215, scale: 1.08 })}
+            ${createGyerekSVG({ x: 475, y: 232, scale: 1.04, flipX: true, shirtColor: "#a78bfa", hairColor: "#b45309" })}
+
+            <!-- Sztetoszkóp cső a gyerek mellkasához/hátához -->
+            <path d="M 350 213 Q 415 245 462 222" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round" />
+            <circle cx="464" cy="221" r="7" fill="#94a3b8" stroke="#334155" stroke-width="2" />
+
+            <!-- Dobogó szív és kopogtató hullámok -->
+            <g transform="translate(475, 130)" class="anim-heart">
+              <path d="M 0 12 C -22 -6, -12 -24, 0 -10 C 12 -24, 22 -6, 0 12 Z" fill="#e11d48" />
+            </g>
+            <circle cx="515" cy="222" r="14" fill="none" stroke="#0d9488" stroke-width="2.5" class="anim-ripple" />
+            <circle cx="515" cy="222" r="14" fill="none" stroke="#0d9488" stroke-width="2" class="anim-ripple" style="animation-delay: 0.8s;" />
+          `;
+        }
+
+        case 5: {
+          return `
+            <rect width="800" height="360" fill="url(#bgWarmRoom)" />
+            <rect x="0" y="285" width="800" height="75" fill="#99f6e4" />
+
+            ${createDoraDoktorSVG({ x: 345, y: 215, scale: 1.08, holdingTool: "otoscope" })}
+            ${createGyerekSVG({ x: 475, y: 232, scale: 1.04, flipX: true, shirtColor: "#34d399", hairColor: "#92400e" })}
+
+            <!-- Pulzus hullám kártya a háttérben -->
+            <g transform="translate(555, 85)" filter="url(#softShadow)">
+              <rect x="0" y="0" width="165" height="76" rx="14" fill="#ffffff" stroke="#5eead4" stroke-width="2.5" />
+              <path d="M 16 42 L 48 42 L 58 20 L 70 60 L 82 28 L 92 42 L 148 42" fill="none" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="132" cy="22" r="8" fill="#ffe4e6" class="anim-heart" />
+            </g>
+          `;
+        }
+
+        case 6:
+        default: {
+          const hearts = [
+            [230, 150, "0s"], [320, 110, "0.6s"], [480, 115, "1.2s"], [575, 155, "1.8s"], [400, 95, "2.3s"]
+          ];
+          return `
+            <rect width="800" height="360" fill="url(#bgHeart)" />
+            <rect x="0" y="285" width="800" height="75" fill="#99f6e4" />
+
+            <!-- Nagy meleg szív Dóra doktor mögött -->
+            <g transform="translate(400, 175)" opacity="0.24" class="anim-heart">
+              <path d="M 0 85 C -130 -25, -75 -135, 0 -55 C 75 -135, 130 -25, 0 85 Z" fill="#f43f5e" />
+            </g>
+
+            ${hearts.map(([hx, hy, d]) => `
+              <g transform="translate(${hx}, ${hy})" class="anim-float-heart" style="animation-delay: ${d};">
+                <path d="M 0 10 C -18 -5, -10 -20, 0 -8 C 10 -20, 18 -5, 0 10 Z" fill="#e11d48" />
+              </g>
+            `).join("")}
+
+            ${createGyerekSVG({ x: 230, y: 235, scale: 0.96, shirtColor: "#38bdf8", hairColor: "#d97706", animClass: "anim-bob" })}
+            ${createDoraDoktorSVG({ x: 400, y: 212, scale: 1.12, waving: true })}
+            ${createGyerekSVG({ x: 570, y: 235, scale: 0.96, flipX: true, shirtColor: "#fb923c", hairColor: "#78350f", animClass: "anim-bob" })}
+          `;
+        }
+      }
+    }
+
+    let currentScene = 0;
+    let isPlaying = false;
+    let isMuted = false;
+
+    const storyAudio = document.getElementById("storyAudio");
+    const sceneNavEl = document.getElementById("sceneNav");
+    const sceneSvgEl = document.getElementById("sceneSvg");
+    const sceneLayerEl = document.getElementById("sceneLayer");
+    const sceneBadgeTextEl = document.getElementById("sceneBadgeText");
+    const sceneTitleLabelEl = document.getElementById("sceneTitleLabel");
+    const verseBoxEl = document.getElementById("verseBox");
+    const verseLine1El = document.getElementById("verseLine1");
+    const verseLine2El = document.getElementById("verseLine2");
+    const progressFillEl = document.getElementById("progressFill");
+    const playIconEl = document.getElementById("playIcon");
+    const pauseIconEl = document.getElementById("pauseIcon");
+    const playPauseLabelEl = document.getElementById("playPauseLabel");
+    const soundIconOnEl = document.getElementById("soundIconOn");
+    const soundIconOffEl = document.getElementById("soundIconOff");
+
+    function buildSceneButtons() {
+      sceneNavEl.innerHTML = SCENES_DATA.map((s, idx) => `
+        <button type="button" data-scene="${idx}"
+          class="scene-pill px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition flex items-center gap-1 cursor-pointer">
+          <span>${s.short}</span>
+        </button>
+      `).join("");
+
+      sceneNavEl.querySelectorAll(".scene-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.scene);
+          selectScene(idx, true);
+        });
+      });
+    }
+
+    function updateNavHighlight() {
+      sceneNavEl.querySelectorAll(".scene-pill").forEach((btn, idx) => {
+        if (idx === currentScene) {
+          btn.className = "scene-pill px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition flex items-center gap-1 cursor-pointer bg-teal-600 text-white shadow-xs scale-105";
+        } else {
+          btn.className = "scene-pill px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition flex items-center gap-1 cursor-pointer bg-teal-50 hover:bg-teal-100 text-teal-900";
+        }
+      });
+    }
+
+    function renderCurrentScene() {
+      const data = SCENES_DATA[currentScene];
+      sceneLayerEl.innerHTML = renderSceneMarkup(currentScene);
+      sceneBadgeTextEl.textContent = `${currentScene + 1} / ${SCENES_DATA.length}`;
+      sceneTitleLabelEl.textContent = data.title;
+
+      verseBoxEl.classList.remove("verse-fade");
+      void verseBoxEl.offsetWidth;
+      verseBoxEl.classList.add("verse-fade");
+      verseLine1El.textContent = data.line1;
+      verseLine2El.textContent = data.line2;
+
+      updateNavHighlight();
+    }
+
+    function updatePlayButtonUI() {
+      if (isPlaying) {
+        playIconEl.classList.add("hidden");
+        pauseIconEl.classList.remove("hidden");
+        playPauseLabelEl.textContent = "Szünet";
+        sceneSvgEl.classList.remove("paused");
+      } else {
+        playIconEl.classList.remove("hidden");
+        pauseIconEl.classList.add("hidden");
+        playPauseLabelEl.textContent = "Lejátszás";
+        sceneSvgEl.classList.add("paused");
+      }
+    }
+
+    function startAudioPlayback() {
+      if (storyAudio.currentTime < 0.1) {
+        renderCurrentScene();
+      }
+      storyAudio.play().then(() => {
+        isPlaying = true;
+        updatePlayButtonUI();
+      }).catch(() => {
+        isPlaying = false;
+        updatePlayButtonUI();
+      });
+    }
+
+    function selectScene(idx, seekAndPlay = false) {
+      currentScene = (idx + SCENES_DATA.length) % SCENES_DATA.length;
+      renderCurrentScene();
+
+      if (seekAndPlay) {
+        storyAudio.currentTime = SCENES_DATA[currentScene].audioStartSec;
+        startAudioPlayback();
+      }
+    }
+
+    storyAudio.addEventListener("timeupdate", () => {
+      const t = storyAudio.currentTime;
+      const totalDur = storyAudio.duration || 50.0;
+      progressFillEl.style.width = `${Math.min(100, (t / totalDur) * 100)}%`;
+
+      const matchedIdx = SCENES_DATA.findIndex((s, idx) => {
+        const isLast = idx === SCENES_DATA.length - 1;
+        return t >= s.audioStartSec && (isLast || t < s.audioEndSec);
+      });
+
+      if (matchedIdx !== -1 && matchedIdx !== currentScene) {
+        currentScene = matchedIdx;
+        renderCurrentScene();
+      }
+    });
+
+    storyAudio.addEventListener("ended", () => {
+      isPlaying = false;
+      updatePlayButtonUI();
+      progressFillEl.style.width = "100%";
+    });
+
+    document.getElementById("playPauseBtn").addEventListener("click", () => {
+      if (isPlaying) {
+        storyAudio.pause();
+        isPlaying = false;
+        updatePlayButtonUI();
+      } else {
+        if (storyAudio.ended) {
+          storyAudio.currentTime = 0;
+          currentScene = 0;
+          renderCurrentScene();
+        }
+        startAudioPlayback();
+      }
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      selectScene(currentScene - 1, true);
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      selectScene(currentScene + 1, true);
+    });
+
+    document.getElementById("muteBtn").addEventListener("click", () => {
+      isMuted = !isMuted;
+      storyAudio.muted = isMuted;
+      soundIconOnEl.classList.toggle("hidden", isMuted);
+      soundIconOffEl.classList.toggle("hidden", !isMuted);
+    });
+
+    buildSceneButtons();
+    renderCurrentScene();
+    updatePlayButtonUI();
+  </script>
+</body>
+</html>
