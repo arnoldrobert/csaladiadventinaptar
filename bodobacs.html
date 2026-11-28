@@ -307,13 +307,16 @@
   </div>
 
   <script>
-const DAYS_DATA = [
+    // Ha még kell rajta tolni, elég csak ezt az egy számot módosítani (pl. 0.5 vagy -0.5):
+    const ELTOLAS_MP = 0.0;
+
+    const ALAP_IDOK = [
       {
         short: "H",
         name: "Hétfő",
         count: 1,
-        audioStartSec: 0.0,
-        audioEndSec: 6.3,
+        start: 0.0,
+        end: 8.0,
         line1: "Egy bodobácsot látok hétfőn,",
         line2: "fölfele megy a hosszú lépcsőn."
       },
@@ -321,8 +324,8 @@ const DAYS_DATA = [
         short: "K",
         name: "Kedd",
         count: 2,
-        audioStartSec: 6.3,
-        audioEndSec: 12.3,
+        start: 8.0,
+        end: 14.0,
         line1: "Két bodobácsot látok kedden,",
         line2: "orgona ágán ülnek ketten."
       },
@@ -330,8 +333,8 @@ const DAYS_DATA = [
         short: "Sze",
         name: "Szerda",
         count: 3,
-        audioStartSec: 12.3,
-        audioEndSec: 18.7,
+        start: 14.0,
+        end: 20.4,
         line1: "Hány bodobácsot látok szerdán?",
         line2: "Hármat, a rózsa szúrós szárán!"
       },
@@ -339,8 +342,8 @@ const DAYS_DATA = [
         short: "Cs",
         name: "Csütörtök",
         count: 4,
-        audioStartSec: 18.7,
-        audioEndSec: 25.1,
+        start: 20.4,
+        end: 26.8,
         line1: "Négy bodobácsot látok másnap,",
         line2: "itt a csütörtök, táncot járnak!"
       },
@@ -348,8 +351,8 @@ const DAYS_DATA = [
         short: "P",
         name: "Péntek",
         count: 5,
-        audioStartSec: 25.1,
-        audioEndSec: 31.5,
+        start: 26.8,
+        end: 33.2,
         line1: "Öt bodobács jön péntek reggel,",
         line2: "friss füvet esznek édes meggyel."
       },
@@ -357,8 +360,8 @@ const DAYS_DATA = [
         short: "Szo",
         name: "Szombat",
         count: 6,
-        audioStartSec: 31.5,
-        audioEndSec: 38.1,
+        start: 33.2,
+        end: 39.7,
         line1: "Hat bodobácsról szól a szombat,",
         line2: "összefogózva morzsát hoznak."
       },
@@ -366,12 +369,18 @@ const DAYS_DATA = [
         short: "V",
         name: "Vasárnap",
         count: 7,
-        audioStartSec: 38.1,
-        audioEndSec: 45.0,
+        start: 39.7,
+        end: 50.0,
         line1: "Hét bodobács már alszik mélyen,",
         line2: "nyári vasárnap, csillagfényben."
       }
     ];
+
+    const DAYS_DATA = ALAP_IDOK.map((d, idx) => ({
+      ...d,
+      audioStartSec: idx === 0 ? 0.0 : Math.max(0, d.start + ELTOLAS_MP),
+      audioEndSec: Math.max(0.5, d.end + ELTOLAS_MP)
+    }));
 
     function createBodobacsSVG(opts = {}) {
       const {
@@ -383,6 +392,7 @@ const DAYS_DATA = [
         holdingCrumb = false,
         animClass = "",
         animDelay = "0s",
+        animDuration = "",
         flipX = false
       } = opts;
 
@@ -391,6 +401,7 @@ const DAYS_DATA = [
       const leftLegBClass = sleeping ? "leg-left" : "leg-left leg-left-b";
       const rightLegAClass = sleeping ? "leg-right" : "leg-right leg-right-a";
       const rightLegBClass = sleeping ? "leg-right" : "leg-right leg-right-b";
+      const durationStyle = animDuration ? ` animation-duration: ${animDuration};` : "";
 
       const eyesMarkup = sleeping
         ? `
@@ -428,7 +439,7 @@ const DAYS_DATA = [
 
       return `
         <g class="bodobacs" transform="translate(${x}, ${y}) rotate(${rotate}) scale(${scaleX}, ${scale})">
-          <g class="${animClass}" style="animation-delay: ${animDelay};" filter="url(#softShadow)">
+          <g class="${animClass}" style="animation-delay: ${animDelay};${durationStyle}" filter="url(#softShadow)">
             <g class="legs">
               <path class="${leftLegAClass}" style="animation-delay: ${animDelay};" d="M -8 -10 L -25 -17 L -30 -13" fill="none" stroke="#1f2937" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
               <path class="${rightLegBClass}" style="animation-delay: ${animDelay};" d="M 8 -10 L 25 -17 L 30 -13" fill="none" stroke="#1f2937" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
@@ -493,6 +504,7 @@ const DAYS_DATA = [
               <line x1="${sx + 46}" y1="${sy + 24}" x2="${sx + 46}" y2="360" stroke="#57534e" stroke-width="1.5" opacity="0.5" />
             `;
           }
+          const mondayDur = `${(DAYS_DATA[0].audioEndSec - DAYS_DATA[0].audioStartSec).toFixed(1)}s`;
           return `
             <rect width="800" height="360" fill="url(#skyMorning)" />
             <circle cx="110" cy="72" r="42" fill="#fde047" opacity="0.85" />
@@ -509,7 +521,7 @@ const DAYS_DATA = [
             <polygon points="682,66 726,66 718,98 690,98" fill="#ea580c" stroke="#9a3412" stroke-width="2" />
             <circle cx="704" cy="52" r="14" fill="#f43f5e" />
             <circle cx="704" cy="52" r="5" fill="#fde047" />
-            ${createBodobacsSVG({ x: 0, y: 0, scale: 0.92, rotate: 16, animClass: "anim-climb" })}
+            ${createBodobacsSVG({ x: 0, y: 0, scale: 0.92, rotate: 16, animClass: "anim-climb", animDuration: mondayDur })}
           `;
         }
 
@@ -813,7 +825,7 @@ const DAYS_DATA = [
 
     storyAudio.addEventListener("timeupdate", () => {
       const t = storyAudio.currentTime;
-      const totalDur = storyAudio.duration || 44.5;
+      const totalDur = storyAudio.duration || 46.0;
       progressFillEl.style.width = `${Math.min(100, (t / totalDur) * 100)}%`;
 
       const matchedIdx = DAYS_DATA.findIndex((d, idx) => {
@@ -825,6 +837,8 @@ const DAYS_DATA = [
         currentDay = matchedIdx;
         renderCurrentDay();
       }
+
+      dayTitleLabelEl.textContent = `${DAYS_DATA[currentDay].name} · ${t.toFixed(1)} mp`;
     });
 
     storyAudio.addEventListener("ended", () => {
